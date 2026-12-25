@@ -800,12 +800,50 @@
       document.getElementById("stat-goals").textContent = goalsData.length;
     }
 
+let editingGoalIndex = null;
+
     function openGoalModal() {
+      editingGoalIndex = null;
+      document.querySelector("#goal-modal-overlay h3").textContent = "Tambah Target Tahunan 2027";
+      document.getElementById("g-name").value = "";
+      document.getElementById("g-icon").value = "🎯";
+      document.getElementById("g-desc").value = "";
+      document.getElementById("goal-target").value = "0";
+      document.getElementById("goal-unit").value = "";
       document.getElementById("goal-modal-overlay").classList.add("open");
       document.getElementById("g-name").focus();
     }
 
+    function editGoal(index) {
+      const g = goalsData[index];
+      if (!g) return;
+
+      editingGoalIndex = index;
+      document.querySelector("#goal-modal-overlay h3").textContent = "Edit Target Tahunan";
+      document.getElementById("g-name").value = g.name;
+      document.getElementById("g-cat").value = `${g.tag}|${g.tagClass}|${g.grad}`;
+      document.getElementById("g-icon").value = g.icon || "🎯";
+      document.getElementById("g-desc").value = g.desc || "";
+      document.getElementById("goal-target").value = g.target || 0;
+      document.getElementById("goal-unit").value = g.unit || "";
+
+      document.getElementById("goal-modal-overlay").classList.add("open");
+      document.getElementById("g-name").focus();
+    }
+
+    function deleteGoal(index) {
+      const g = goalsData[index];
+      if (!g) return;
+      if (!confirm(`Hapus goal "${g.name}"?`)) return;
+
+      goalsData.splice(index, 1);
+      saveGoals();
+      syncGoalDropdown();
+      render();
+    }
+
     function closeGoalModal() {
+      editingGoalIndex = null;
       document.getElementById("goal-modal-overlay").classList.remove("open");
     }
 
@@ -820,18 +858,36 @@
       const target = Number(document.getElementById("goal-target").value) || 0;
       const unit = document.getElementById("goal-unit").value.trim();
 
-      goalsData.push({ name, icon, tag, tagClass, grad, desc, target, baseCurrent: 0, current: 0, unit });
+      if (editingGoalIndex !== null) {
+        const oldName = goalsData[editingGoalIndex].name;
+        goalsData[editingGoalIndex] = {
+          ...goalsData[editingGoalIndex],
+          name, icon, tag, tagClass, grad, desc, target, unit
+        };
+
+        // Ikut perbarui nama goal di semua task yang terhubung
+        if (oldName !== name) {
+          tasks = tasks.map(t => t.goal === oldName ? { ...t, goal: name } : t);
+          saveTasks();
+        }
+      } else {
+        goalsData.push({ name, icon, tag, tagClass, grad, desc, target, baseCurrent: 0, current: 0, unit });
+
+        if (typeof GOOGLE_SHEET_URL !== "undefined" && GOOGLE_SHEET_URL.startsWith("http")) {
+          fetch(GOOGLE_SHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ type: "goal", name, tag, icon, desc, target, unit })
+          }).catch(err => console.error("Gagal kirim goal ke Google Sheets:", err));
+        }
+      }
+
       saveGoals();
       syncGoalDropdown();
       render();
-
-      nameInput.value = "";
-      document.getElementById("g-desc").value = "";
-      document.getElementById("goal-target").value = "0";
-      document.getElementById("goal-unit").value = "";
       closeGoalModal();
     }
-
     function formatDate(iso) {
       if (!iso) return "Tanpa tanggal";
       const d = new Date(iso + "T00:00:00");
@@ -1015,9 +1071,15 @@
           </div>
         `;
 
-        annualGrid.innerHTML += `
+          annualGrid.innerHTML += `
           <div class="card">
-            <span class="tag ${g.tagClass}">${g.tag}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="tag ${g.tagClass}">${g.tag}</span>
+              <div style="display:flex;gap:4px;">
+                <button class="k-btn" onclick="editGoal(${goalsData.indexOf(g)})" title="Edit Goal">✏️ Edit</button>
+                <button class="k-btn" style="color:#dc2626;" onclick="deleteGoal(${goalsData.indexOf(g)})" title="Hapus Goal">🗑</button>
+              </div>
+            </div>
             <h3 style="font-size:15px;font-weight:800;margin:8px 0 4px;">${g.icon} ${g.name}</h3>
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">${g.desc}</p>
             <div class="bar-wrap">
