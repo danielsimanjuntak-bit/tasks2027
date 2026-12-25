@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>MY GOALS 2027 — Mobile App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #f1f5f9;
+      --bg-hover: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #6366f1;
+      --primary-light: #e0e7ff;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -1px rgba(15, 23, 42, 0.03);
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body.dark {
+      --bg-page: #090d16;
+      --bg-sidebar: #101726;
+      --bg-card: #151e30;
+      --bg-soft: #1b263b;
+      --bg-hover: #1e2b42;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.07);
+      --shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    /* DESKTOP SIDEBAR (Sembunyi di HP) */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
+    }
+    .brand-text h2 { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; }
+
+    .workspace-box {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: var(--radius-md); margin-bottom: 20px;
+    }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .workspace-box p { font-size: 13px; font-weight: 700; }
+    .workspace-box small { font-size: 11px; color: var(--text-muted); }
+
+    .nav-label { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; margin: 16px 10px 8px; text-transform: uppercase; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      color: var(--text-muted); text-decoration: none; margin-bottom: 4px;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-item.active { background: linear-gradient(135deg, #5b5ef4, #7c5dfa); color: #fff; }
+    .badge-count { background: rgba(99, 102, 241, 0.14); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .nav-item.active .badge-count { background: rgba(255,255,255,0.22); color: #fff; }
+
+    /* MAIN CONTAINER (Pas untuk layar HP Samsung 360px - 412px) */
+    .main { flex: 1; padding: 16px 14px 24px; width: 100%; max-width: 480px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* MOBILE TOP BAR */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .topbar-left { display: flex; flex-direction: column; gap: 2px; }
+    .topbar-brand { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .breadcrumb { font-size: 11px; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-card); border: 1px solid var(--border);
+      cursor: pointer; font-size: 14px; display: grid; place-items: center;
+    }
+
+    /* HEADLINES & ACTION ROW */
+    .header-row { margin-bottom: 16px; }
+    .header-row h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .header-row p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; border: none; padding: 11px; border-radius: 12px;
+      font-weight: 700; font-size: 13px; cursor: pointer; text-align: center;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25); display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-secondary {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); padding: 11px; border-radius: 12px;
+      font-weight: 600; font-size: 13px; cursor: pointer; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-wa {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff; border: none; padding: 12px; border-radius: 12px;
+      font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-danger {
+      background: #fee2e2; color: #dc2626; border: 1px solid #fecaca;
+      padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .link-btn { background: none; border: none; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* HERO BANNER CARD */
+    .hero {
+      background: linear-gradient(135deg, #5e5ce6 0%, #a855f7 50%, #f43f5e 100%);
+      border-radius: var(--radius-lg); padding: 20px; color: #fff;
+      margin-bottom: 20px; box-shadow: 0 12px 24px -8px rgba(124, 58, 237, 0.4);
+      position: relative; overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      padding: 4px 10px; border-radius: 99px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 8px;
+    }
+    .hero h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 12px; opacity: 0.9; line-height: 1.4; margin-bottom: 14px; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 600; margin-bottom: 12px;
+    }
+    .hero-btn { display: block; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; opacity: 0.95; }
+
+    /* STATS GRID */
+    .section-title { font-size: 14.5px; font-weight: 800; margin: 18px 0 10px; color: var(--text-main); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-card { border-radius: var(--radius-md); padding: 14px; color: #fff; position: relative; box-shadow: var(--shadow); }
+    .stat-card .label { font-size: 11px; font-weight: 600; opacity: 0.9; }
+    .stat-card .value { font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+    .stat-card .sub { font-size: 10px; opacity: 0.85; }
+    .stat-icon {
+      position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(255,255,255,0.22); display: grid; place-items: center; font-size: 13px;
+    }
+    .stat-purple { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+    .stat-green  { background: linear-gradient(135deg, #10b981, #059669); }
+    .stat-amber  { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .stat-blue   { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-header h3 { font-size: 14.5px; font-weight: 800; }
+
+    /* GOAL LIST ITEMS */
+    .goal-item { margin-bottom: 14px; }
+    .goal-item:last-child { margin-bottom: 0; }
+    .goal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; gap: 8px; }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+    .tag-edu { background: #ede9fe; color: #7c3aed; }
+    .tag-biz { background: #ffedd5; color: #ea580c; }
+    .tag-health { background: #dcfce7; color: #16a34a; }
+    .tag-money { background: #e0f2fe; color: #0284c7; }
+    .tag-personal { background: #fce7f3; color: #db2777; }
+    body.dark .tag-edu { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+    body.dark .tag-biz { background: rgba(249,115,22,0.2); color: #fdba74; }
+    body.dark .tag-health { background: rgba(34,197,94,0.2); color: #86efac; }
+    body.dark .tag-money { background: rgba(14,165,233,0.2); color: #7dd3fc; }
+    body.dark .tag-personal { background: rgba(236,72,153,0.2); color: #f9a8d4; }
+
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar-bg { flex: 1; height: 6px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .bar-pct { font-size: 11px; font-weight: 700; color: var(--text-muted); min-width: 30px; text-align: right; }
+
+    /* TASK ITEMS */
+    .task-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);
+      margin-bottom: 8px; background: var(--bg-card); transition: border-color 0.2s;
+    }
+    .task-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .task-left input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #6366f1; cursor: pointer; flex-shrink: 0; }
+    .task-title { font-size: 12.5px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+    .task-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+    .task-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .prio { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .prio-HIGH { background: #ffe4e6; color: #e11d48; }
+    .prio-MEDIUM { background: #fef3c7; color: #d97706; }
+    .prio-LOW { background: #dcfce7; color: #16a34a; }
+    body.dark .prio-HIGH { background: rgba(244,63,94,0.2); color: #fda4af; }
+    body.dark .prio-MEDIUM { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    body.dark .prio-LOW { background: rgba(34,197,94,0.2); color: #86efac; }
+    .icon-del { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 4px; }
+
+    /* KANBAN BOARD */
+    .kanban-col { background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; margin-bottom: 12px; }
+    .kanban-col-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .kanban-col-head h3 { font-size: 13px; font-weight: 800; }
+    .count-pill { margin-left: auto; background: var(--bg-card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-todo { background: #8b5cf6; }
+    .dot-doing { background: #f59e0b; }
+    .dot-done { background: #10b981; }
+
+    .k-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; box-shadow: var(--shadow); }
+    .k-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .k-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+    .k-card p { font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .k-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .k-btn { background: var(--bg-soft); border: 1px solid var(--border); color: var(--text-main); font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+
+    /* REMINDERS */
+    .wa-preview { background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; padding: 12px; border-radius: 12px; font-size: 11.5px; line-height: 1.5; white-space: pre-line; margin-bottom: 10px; }
+    body.dark .wa-preview { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+    .inline-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .inline-form input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-main); font-size: 12px; }
+
+    /* SETTINGS ROW */
+    .setting-row { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .setting-row h4 { font-size: 13px; font-weight: 700; }
+    .setting-row p { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 100; padding: 14px; }
+    .modal-overlay.open { display: grid; }
+    .modal { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 420px; border: 1px solid var(--border); border-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .modal-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+    .field input, .field select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; background: var(--bg-soft); border: 1px solid var(--border); padding: 9px; border-radius: 10px; cursor: pointer; font-size: 11.5px; font-weight: 600; }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: #16a34a; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .btn-cancel { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+
+    /* FLOATING ACTION BUTTON (FAB) */
+    .fab-btn {
+      position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%;
+      border: none; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+      font-size: 26px; font-weight: 600; display: grid; place-items: center; cursor: pointer; z-index: 50;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45); transition: transform 0.15s;
+    }
+    .fab-btn:active { transform: scale(0.92); }
+
+    /* BOTTOM NAVIGATION (HP SAMSUNG / ONE UI SAFE AREA) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(66px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--bg-sidebar); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around; z-index: 60;
+      padding-left: 4px; padding-right: 4px; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .bnav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 9.5px; font-weight: 700; color: var(--text-muted); background: none; border: none;
+      cursor: pointer; padding: 6px 4px; border-radius: 10px; flex: 1; transition: all 0.2s;
+    }
+    .bnav-item span.icon { font-size: 16px; margin-bottom: 1px; transition: transform 0.15s; }
+    .bnav-item.active { color: var(--primary); }
+    .bnav-item.active span.icon { transform: scale(1.12); }
+
+    /* MEDIA QUERIES FOR TABLET & DESKTOP */
+    @media (min-width: 769px) {
+      body { flex-direction: row; padding-bottom: 0; }
+      .sidebar { display: flex; }
+      .bottom-nav, .fab-btn { display: none; }
+      .main { padding: 24px 36px 40px; max-width: 1024px; margin: 0 auto; }
+      .header-row { display: flex; align-items: flex-end; justify-content: space-between; }
+      .header-row h1 { font-size: 26px; }
+      .action-row { display: flex; gap: 10px; margin-top: 0; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .hero { display: flex; align-items: center; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <div class="brand-text">
+          <h2>my goals</h2>
+          <span>PERSONAL WORKSPACE 2027</span>
+        </div>
+      </div>
+
+      <div class="workspace-box">
+        <div class="avatar" id="sidebar-avatar">D</div>
+        <div>
+          <p id="sidebar-workspace-name">My Workspace</p>
+          <small>Personal 2027</small>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" data-view="overview">🏠 Overview</a>
+        <a class="nav-item" data-view="goals"><span>🎯 Annual goals</span> <span class="badge-count" id="nav-goals-count">4</span></a>
+        <a class="nav-item" data-view="kanban">📋 Kanban board</a>
+
+        <div class="nav-label">Preferences</div>
+        <a class="nav-item" id="theme-toggle-nav" style="cursor:pointer;">
+          <span id="theme-label">🌙 Dark mode</span>
+          <span class="badge-count" id="theme-state">OFF</span>
+        </a>
+        <a class="nav-item" data-view="reminders"><span>🔔 Reminders</span> <span class="badge-count" id="nav-rem-count">0</span></a>
+        <a class="nav-item" data-view="settings">⚙️ Settings</a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="workspace-box" style="margin-bottom:0;">
+        <div class="avatar" id="profile-avatar">D</div>
+        <div>
+          <p id="profile-name">My Profile</p>
+          <small>Personal account</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-brand">MY GOALS 2027</span>
+        <div class="breadcrumb">Workspace &gt; <strong id="breadcrumb-current">Overview</strong></div>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-btn" id="theme-toggle-btn" title="Ganti Tema">🌙</button>
+        <div class="avatar" id="topbar-avatar" style="width:30px;height:30px;font-size:12px;">D</div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW VIEW -->
+    <section id="view-overview" class="view active">
+      <div class="header-row">
+        <div>
+          <h1>Make 2027 count.</h1>
+          <p>Rencanakan dengan jelas. Kerjakan dengan konsisten.</p>
+        </div>
+        <div class="action-row">
+          <button class="btn-secondary" onclick="openGoalModal()">+ New goal</button>
+          <button class="btn-primary" onclick="openModal()">+ New task</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div>
+          <span class="hero-badge">YOUR DAILY MOMENTUM</span>
+          <h2>Progress over perfection.</h2>
+          <p>Satu langkah kecil hari ini mendekatkanmu pada tujuan besar.</p>
+          <div class="hero-pill">
+            <span>⚡ Focus: </span>
+            <strong id="hero-remaining">0 tasks</strong>
+          </div>
+          <span class="hero-btn" onclick="switchView('kanban')">Buka Kanban board ↗</span>
+        </div>
+      </section>
+
+      <h3 class="section-title">At a Glance</h3>
+      <section class="stats-grid">
+        <div class="stat-card stat-purple">
+          <div class="label">Total goals</div>
+          <div class="value" id="stat-goals">4</div>
+          <div class="sub">Target ditetapkan</div>
+          <div class="stat-icon">🎯</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="label">Tasks completed</div>
+          <div class="value" id="stat-done">0</div>
+          <div class="sub">Keep it going!</div>
+          <div class="stat-icon">✓</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="label">In progress</div>
+          <div class="value" id="stat-pending">0</div>
+          <div class="sub">Siap dikerjakan</div>
+          <div class="stat-icon">⏱</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="label">Overall progress</div>
+          <div class="value" id="stat-pct">0%</div>
+          <div class="sub">On track toward 2027</div>
+          <div class="stat-icon">📈</div>
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Goals in focus</h3>
+          <button class="link-btn" onclick="switchView('goals')">Lihat semua</button>
+        </div>
+        <div id="overview-goals-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Today's focus</h3>
+        </div>
+        <div id="task-list"></div>
+      </div>
+    </section>
+
+    <!-- ANNUAL GOALS VIEW -->
+    <section id="view-goals" class="view">
+      <div class="header-row">
+        <div>
+          <h1>Annual goals 2027</h1>
+          <p>Progres dihitung otomatis dari realisasi target angka atau bobot tugas.</p>
+        </div>
+        <div class="action-row">
+          <button class="btn-primary" onclick="openGoalModal()">+ New goal</button>
+        </div>
+      </div>
+      <div id="annual-goals-grid"></div>
+    </section>
+
+    <!-- KANBAN BOARD VIEW -->
+    <section id="view-kanban" class="view">
+      <div class="header-row">
+        <div>
+          <h1>Kanban board</h1>
+          <p>Pindahkan status tugas dengan tombol geser.</p>
+        </div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-head">
+          <span class="dot dot-todo"></span>
+          <h3>To do</h3>
+          <span class="count-pill" id="count-todo">0</span>
+        </div>
+        <div id="kanban-todo"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-head">
+          <span class="dot dot-doing"></span>
+          <h3>In progress</h3>
+          <span class="count-pill" id="count-doing">0</span>
+        </div>
+        <div id="kanban-doing"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-head">
+          <span class="dot dot-done"></span>
+          <h3>Done</h3>
+          <span class="count-pill" id="count-done">0</span>
+        </div>
+        <div id="kanban-done"></div>
+      </div>
+    </section>
+
+    <!-- REMINDERS VIEW -->
+    <section id="view-reminders" class="view">
+      <div class="header-row">
+        <div>
+          <h1>Reminders & Email</h1>
+          <p>Rekomendasi target harian otomatis.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Rekomendasi Hari Ini</h3>
+        </div>
+        <div class="wa-preview" id="wa-preview-box"></div>
+        <button class="btn-wa" onclick="copyWaMessage()">📋 Salin Teks Pengingat</button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+        <h3 style="font-size:13px;font-weight:800;margin-bottom:8px;">Pengingat Pribadi</h3>
+        <div class="inline-form">
+          <input type="text" id="rem-text" placeholder="Contoh: Evaluasi mingguan" />
+          <button class="btn-primary" style="padding:10px 14px;" onclick="addReminder()">+</button>
+        </div>
+        <div id="custom-reminders-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="header-row">
+        <div>
+          <h1>Settings</h1>
+          <p>Kelola nama workspace dan data akun.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setting-row">
+          <div>
+            <h4>Nama Workspace</h4>
+            <p>Ditampilkan di header.</p>
+          </div>
+          <input type="text" id="set-workspace-name" style="padding:8px;width:140px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-main);" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h4>Nama Profil</h4>
+            <p>Inisial otomatis jadi avatar.</p>
+          </div>
+          <input type="text" id="set-profile-name" style="padding:8px;width:140px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-main);" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h4>Mode Tampilan</h4>
+            <p>Light mode / Dark mode.</p>
+          </div>
+          <button class="btn-secondary" style="width:auto;padding:8px 14px;" onclick="toggleTheme()">Ganti Tema</button>
+        </div>
+
+        <div class="setting-row" style="border:none;">
+          <div>
+            <h4>Reset Data</h4>
+            <p>Kembali ke data contoh.</p>
+          </div>
+          <button class="btn-danger" style="width:auto;padding:8px 14px;" onclick="resetAllData()">Reset</button>
+        </div>
+
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="saveSettings()">Simpan Pengaturan</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING ACTION BUTTON (FAB) -->
+  <button class="fab-btn" onclick="openModal()" title="Tambah Tugas Baru">+</button>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="bnav-item active" data-view="overview" onclick="switchView('overview')">
+      <span class="icon">🏠</span><span>Home</span>
+    </button>
+    <button class="bnav-item" data-view="goals" onclick="switchView('goals')">
+      <span class="icon">🎯</span><span>Goals</span>
+    </button>
+    <button class="bnav-item" data-view="kanban" onclick="switchView('kanban')">
+      <span class="icon">📋</span><span>Kanban</span>
+    </button>
+    <button class="bnav-item" data-view="reminders" onclick="switchView('reminders')">
+      <span class="icon">🔔</span><span>Alerts</span>
+    </button>
+    <button class="bnav-item" data-view="settings" onclick="switchView('settings')">
+      <span class="icon">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+<!-- Modal Tambah Tugas -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h3>Tambah Tugas Baru</h3>
+      <p class="modal-sub">Isi detail tugas untuk menghitung progres goal otomatis.</p>
+
+      <div class="field">
+        <label for="input-title">Nama Tugas / Aksi</label>
+        <input type="text" id="input-title" placeholder="Contoh: Nabung gaji bulan Januari" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="input-goal">Target Tahunan (Goal)</label>
+          <select id="input-goal"></select>
+        </div>
+        <div class="field">
+          <label for="input-cat">Kategori</label>
+          <select id="input-cat">
+            <option value="Pendidikan">Pendidikan</option>
+            <option value="Bisnis">Bisnis</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Keuangan">Keuangan</option>
+            <option value="Pribadi">Pribadi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="input-date">Tenggat Waktu</label>
+          <input type="date" id="input-date" />
+        </div>
+        <div class="field">
+          <label for="input-weight" id="label-weight">Kontribusi / Bobot</label>
+          <input type="number" id="input-weight" min="0" value="1" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="input-prio">Prioritas</label>
+          <select id="input-prio">
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM" selected>MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="input-status">Status Awal</label>
+          <select id="input-status">
+            <option value="todo">To do</option>
+            <option value="doing">In progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-wa" checked />
+          <span>Masukkan ke pengingat harian</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Batal</button>
+        <button class="btn-primary" onclick="addTask()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Goal -->
+  <div class="modal-overlay" id="goal-modal-overlay">
+    <div class="modal">
+      <h3>Tambah Target Tahunan 2027</h3>
+      <p class="modal-sub">Target baru otomatis masuk ke daftar Annual Goals.</p>
+
+      <div class="field">
+        <label for="g-name">Nama Target (Goal)</label>
+        <input type="text" id="g-name" placeholder="Contoh: Nabung 100 Juta" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="g-cat">Kategori</label>
+          <select id="g-cat">
+            <option value="Pendidikan|tag-edu|linear-gradient(90deg,#6366f1,#a855f7)">Pendidikan</option>
+            <option value="Bisnis|tag-biz|linear-gradient(90deg,#f59e0b,#fb7185)">Bisnis</option>
+            <option value="Kesehatan|tag-health|linear-gradient(90deg,#10b981,#2dd4bf)">Kesehatan</option>
+            <option value="Keuangan|tag-money|linear-gradient(90deg,#0ea5e9,#38bdf8)">Keuangan</option>
+            <option value="Pribadi|tag-personal|linear-gradient(90deg,#ec4899,#f472b6)">Pribadi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="g-icon">Ikon (Emoji)</label>
+          <input type="text" id="g-icon" value="🎯" maxlength="2" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="g-desc">Deskripsi Singkat</label>
+        <input type="text" id="g-desc" placeholder="Deskripsi target tahunan" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="goal-target">Target Angka</label>
+          <input type="number" id="goal-target" value="0" min="0" />
+        </div>
+        <div class="field">
+          <label for="goal-unit">Satuan</label>
+          <input type="text" id="goal-unit" placeholder="Rp / buku / project" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeGoalModal()">Batal</button>
+        <button class="btn-primary" onclick="addGoal()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzNteS-THxiP3fvxve1xUHCzq-QETYeuTClG14nvFJWFfYT8wS_UjGJb__dcZWVF25h/exec";
+
+    const defaultGoals = [
+      { name: "Menguasai JavaScript", icon: "📚", tag: "Pendidikan", tagClass: "tag-edu", grad: "linear-gradient(90deg,#6366f1,#a855f7)", desc: "Belajar fundamental hingga project nyata frontend & async.", target: 0, baseCurrent: 0, current: 0, unit: "" },
+      { name: "Mengembangkan usaha digital", icon: "🚀", tag: "Bisnis", tagClass: "tag-biz", grad: "linear-gradient(90deg,#f59e0b,#fb7185)", desc: "Validasi ide, riset pengguna, dan rilis MVP pertama.", target: 0, baseCurrent: 0, current: 0, unit: "" },
+      { name: "Membangun kebiasaan sehat", icon: "🌿", tag: "Kesehatan", tagClass: "tag-health", grad: "linear-gradient(90deg,#10b981,#2dd4bf)", desc: "Olahraga rutin 3x seminggu dan pola tidur teratur.", target: 0, baseCurrent: 0, current: 0, unit: "" },
+      { name: "Meningkatkan tabungan", icon: "💰", tag: "Keuangan", tagClass: "tag-money", grad: "linear-gradient(90deg,#0ea5e9,#38bdf8)", desc: "Catat pengeluaran harian dan alokasikan dana darurat.", target: 0, baseCurrent: 0, current: 0, unit: "" }
+    ];
+
+    const defaultTasks = [
+      { id: 1, title: "Riset masalah calon pengguna", goal: "Mengembangkan usaha digital", category: "Bisnis", dueDate: "2027-01-15", weight: 30, prio: "HIGH", status: "todo", waNotify: true },
+      { id: 2, title: "Susun jadwal olahraga mingguan", goal: "Membangun kebiasaan sehat", category: "Kesehatan", dueDate: "2027-01-14", weight: 25, prio: "MEDIUM", status: "doing", waNotify: true },
+      { id: 3, title: "Catat pengeluaran bulan ini", goal: "Meningkatkan tabungan", category: "Keuangan", dueDate: "2027-01-10", weight: 20, prio: "MEDIUM", status: "todo", waNotify: true },
+      { id: 4, title: "Latihan function dasar", goal: "Menguasai JavaScript", category: "Pendidikan", dueDate: "2026-12-22", weight: 25, prio: "LOW", status: "done", waNotify: false },
+      { id: 5, title: "Setup workspace MY GOALS 2027", goal: "Menguasai JavaScript", category: "Pendidikan", dueDate: "2026-12-22", weight: 25, prio: "LOW", status: "done", waNotify: false }
+    ];
+
+    const defaultReminders = [
+      { id: 101, text: "Evaluasi progres minggu pertama 2027", date: "2027-01-07", done: false }
+    ];
+
+    let goalsData = JSON.parse(localStorage.getItem("mygoals_list_v1")) || defaultGoals;
+    let tasks = JSON.parse(localStorage.getItem("mygoals_2027_v3")) || defaultTasks;
+    let reminders = JSON.parse(localStorage.getItem("mygoals_reminders_v1")) || defaultReminders;
+    let profile = JSON.parse(localStorage.getItem("mygoals_profile_v1")) || { workspace: "My Workspace", name: "My Profile" };
+
+    function saveTasks() { localStorage.setItem("mygoals_2027_v3", JSON.stringify(tasks)); }
+    function saveGoals() { localStorage.setItem("mygoals_list_v1", JSON.stringify(goalsData)); }
+    function saveReminders() { localStorage.setItem("mygoals_reminders_v1", JSON.stringify(reminders)); }
+
+    function formatGoalProgress(goal) {
+      if (!goal.target || Number(goal.target) <= 0) return null;
+      const current = Number(goal.current) || 0;
+      const target = Number(goal.target) || 0;
+      const percent = Math.min(100, Math.round((current / target) * 100));
+      const curFmt = current.toLocaleString("id-ID");
+      const tgtFmt = target.toLocaleString("id-ID");
+      const unit = (goal.unit || "").trim();
+      const isCurrency = unit.toLowerCase() === "rp";
+      const text = isCurrency
+        ? `Rp ${curFmt} / Rp ${tgtFmt} (${percent}%)`
+        : `${curFmt} / ${tgtFmt}${unit ? " " + unit : ""} (${percent}%)`;
+      return { percent, text };
+    }
+
+    function syncGoalsProgress() {
+      goalsData.forEach(g => {
+        if (g.target && Number(g.target) > 0) {
+          const base = Number(g.baseCurrent) || 0;
+          const doneTotal = tasks
+            .filter(t => t.goal === g.name && t.status === "done")
+            .reduce((sum, t) => sum + (Number(t.weight) || 0), 0);
+          g.current = base + doneTotal;
+        }
+      });
+    }
+
+    function getGoalProgress(goalName) {
+      const g = goalsData.find(item => item.name === goalName);
+      const goalTasks = tasks.filter(t => t.goal === goalName);
+      const done = goalTasks.filter(t => t.status === "done").length;
+
+      if (g && g.target && Number(g.target) > 0) {
+        const formatted = formatGoalProgress(g);
+        return { pct: formatted.percent, done, total: goalTasks.length, text: formatted.text };
+      }
+
+      if (!goalTasks.length) return { pct: 0, done: 0, total: 0, text: "" };
+      const totalWeight = goalTasks.reduce((sum, t) => sum + (Number(t.weight) || 1), 0);
+      const doneWeight = goalTasks.filter(t => t.status === "done").reduce((sum, t) => sum + (Number(t.weight) || 1), 0);
+      return {
+        pct: Math.min(100, Math.round((doneWeight / totalWeight) * 100)),
+        done,
+        total: goalTasks.length,
+        text: ""
+      };
+    }
+
+    function syncGoalDropdown() {
+      const select = document.getElementById("input-goal");
+      select.innerHTML = goalsData.map(g => `<option value="${g.name}">${g.name}</option>`).join("");
+      document.getElementById("nav-goals-count").textContent = goalsData.length;
+      document.getElementById("stat-goals").textContent = goalsData.length;
+    }
+
+    function openGoalModal() {
+      document.getElementById("goal-modal-overlay").classList.add("open");
+      document.getElementById("g-name").focus();
+    }
+
+    function closeGoalModal() {
+      document.getElementById("goal-modal-overlay").classList.remove("open");
+    }
+
+    function addGoal() {
+      const nameInput = document.getElementById("g-name");
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const [tag, tagClass, grad] = document.getElementById("g-cat").value.split("|");
+      const icon = document.getElementById("g-icon").value.trim() || "🎯";
+      const desc = document.getElementById("g-desc").value.trim() || "Target tahunan 2027.";
+      const target = Number(document.getElementById("goal-target").value) || 0;
+      const unit = document.getElementById("goal-unit").value.trim();
+
+      goalsData.push({ name, icon, tag, tagClass, grad, desc, target, baseCurrent: 0, current: 0, unit });
+      saveGoals();
+      syncGoalDropdown();
+      render();
+
+      nameInput.value = "";
+      document.getElementById("g-desc").value = "";
+      document.getElementById("goal-target").value = "0";
+      document.getElementById("goal-unit").value = "";
+      closeGoalModal();
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "Tanpa tanggal";
+      const d = new Date(iso + "T00:00:00");
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function applyProfile() {
+      document.getElementById("sidebar-workspace-name").textContent = profile.workspace;
+      document.getElementById("profile-name").textContent = profile.name;
+      const initial = (profile.name || "D").trim().charAt(0).toUpperCase();
+      document.getElementById("sidebar-avatar").textContent = initial;
+      document.getElementById("profile-avatar").textContent = initial;
+      document.getElementById("topbar-avatar").textContent = initial;
+      document.getElementById("set-workspace-name").value = profile.workspace;
+      document.getElementById("set-profile-name").value = profile.name;
+    }
+
+    function saveSettings() {
+      profile.workspace = document.getElementById("set-workspace-name").value.trim() || "My Workspace";
+      profile.name = document.getElementById("set-profile-name").value.trim() || "My Profile";
+      localStorage.setItem("mygoals_profile_v1", JSON.stringify(profile));
+      applyProfile();
+      alert("Pengaturan berhasil disimpan!");
+    }
+
+    function resetAllData() {
+      if (!confirm("Yakin ingin mengembalikan semua tugas, goal, dan pengingat ke data awal?")) return;
+      goalsData = JSON.parse(JSON.stringify(defaultGoals));
+      tasks = JSON.parse(JSON.stringify(defaultTasks));
+      reminders = JSON.parse(JSON.stringify(defaultReminders));
+      saveGoals();
+      saveTasks();
+      saveReminders();
+      syncGoalDropdown();
+      render();
+    }
+
+    const viewTitles = {
+      overview: "Overview",
+      goals: "Annual goals",
+      kanban: "Kanban board",
+      reminders: "Reminders",
+      settings: "Settings"
+    };
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item[data-view], .bnav-item[data-view]").forEach(item => {
+        item.classList.toggle("active", item.dataset.view === viewName);
+      });
+
+      document.getElementById("breadcrumb-current").textContent = viewTitles[viewName] || "Overview";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach(item => {
+      item.addEventListener("click", () => switchView(item.dataset.view));
+    });
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("theme-toggle-btn").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("theme-label").textContent = isDark ? "☀️ Light mode" : "🌙 Dark mode";
+      document.getElementById("theme-state").textContent = isDark ? "ON" : "OFF";
+    }
+
+    let isDarkMode = localStorage.getItem("mygoals_theme") === "dark";
+    applyTheme(isDarkMode);
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem("mygoals_theme", isDarkMode ? "dark" : "light");
+      applyTheme(isDarkMode);
+    }
+
+    document.getElementById("theme-toggle-btn").addEventListener("click", toggleTheme);
+    document.getElementById("theme-toggle-nav").addEventListener("click", toggleTheme);
+
+    function getPriorityRank(p) {
+      return p === "HIGH" ? 1 : p === "MEDIUM" ? 2 : 3;
+    }
+
+    function getRecommendedTask() {
+      const candidates = tasks.filter(t => t.status !== "done" && t.waNotify !== false);
+      if (!candidates.length) return null;
+      return [...candidates].sort((a, b) => {
+        const da = a.dueDate || "9999-12-31";
+        const db = b.dueDate || "9999-12-31";
+        if (da !== db) return da.localeCompare(db);
+        return getPriorityRank(a.prio) - getPriorityRank(b.prio);
+      })[0];
+    }
+
+    function buildWaMessage() {
+      const rec = getRecommendedTask();
+      if (!rec) return "🎉 Selamat! Semua tugas yang ditandai pengingat sudah selesai hari ini.";
+      const prog = getGoalProgress(rec.goal);
+      return `Halo! Pengingat target harian dari *MY GOALS 2027* 🎯\n\n` +
+             `Satu target yang direkomendasikan hari ini:\n` +
+             `✅ *${rec.title}*\n` +
+             `• Goal: ${rec.goal} (${rec.category || "Umum"})\n` +
+             `• Deadline: ${formatDate(rec.dueDate)}\n` +
+             `• Prioritas: ${rec.prio}\n` +
+             `• Progres goal: ${prog.text || prog.pct + "%"}\n\n` +
+             `Semangat selesaikan satu langkah kecil hari ini! 💪`;
+    }
+
+    function copyWaMessage() {
+      const msg = buildWaMessage();
+      navigator.clipboard.writeText(msg).then(() => {
+        alert("Teks pengingat berhasil disalin!");
+      });
+    }
+
+    function render() {
+      syncGoalsProgress();
+
+      const sortedTasks = [...tasks].sort((a, b) => {
+        if ((a.status === "done") !== (b.status === "done")) return a.status === "done" ? 1 : -1;
+        const da = a.dueDate || "9999-12-31";
+        const db = b.dueDate || "9999-12-31";
+        return da.localeCompare(db);
+      });
+
+      const listEl = document.getElementById("task-list");
+      listEl.innerHTML = "";
+      sortedTasks.forEach(task => {
+        const isDone = task.status === "done";
+        const div = document.createElement("div");
+        div.className = "task-item" + (isDone ? " done" : "");
+        div.innerHTML = `
+          <div class="task-left">
+            <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone(${task.id})" />
+            <div>
+              <div class="task-title">${task.title}</div>
+              <div class="task-meta">${task.goal} · ${formatDate(task.dueDate)}</div>
+            </div>
+          </div>
+          <div class="task-right">
+            <span class="prio prio-${task.prio}">${task.prio}</span>
+            <button class="icon-del" title="Hapus" onclick="deleteTask(${task.id})">🗑</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+
+      const doneCount = tasks.filter(t => t.status === "done").length;
+      const pendingCount = tasks.length - doneCount;
+      const pct = goalsData.length
+        ? Math.round(goalsData.reduce((sum, g) => sum + getGoalProgress(g.name).pct, 0) / goalsData.length)
+        : 0;
+
+      document.getElementById("stat-done").textContent = doneCount;
+      document.getElementById("stat-pending").textContent = pendingCount;
+      document.getElementById("stat-pct").textContent = pct + "%";
+      document.getElementById("hero-remaining").textContent = pendingCount + " tasks";
+
+      const overviewGoals = document.getElementById("overview-goals-list");
+      const annualGrid = document.getElementById("annual-goals-grid");
+      overviewGoals.innerHTML = "";
+      annualGrid.innerHTML = "";
+
+      goalsData.forEach(g => {
+        const prog = getGoalProgress(g.name);
+        const targetText = prog.text ? prog.text : `${prog.done} dari ${prog.total} tugas selesai`;
+
+        overviewGoals.innerHTML += `
+          <div class="goal-item">
+            <div class="goal-top">
+              <span>${g.icon} ${g.name}</span>
+              <span class="tag ${g.tagClass}">${g.tag}</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-bg"><div class="bar-fill" style="width:${prog.pct}%;background:${g.grad};"></div></div>
+              <span class="bar-pct">${prog.pct}%</span>
+            </div>
+          </div>
+        `;
+
+        annualGrid.innerHTML += `
+          <div class="card">
+            <span class="tag ${g.tagClass}">${g.tag}</span>
+            <h3 style="font-size:15px;font-weight:800;margin:8px 0 4px;">${g.icon} ${g.name}</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">${g.desc}</p>
+            <div class="bar-wrap">
+              <div class="bar-bg"><div class="bar-fill" style="width:${prog.pct}%;background:${g.grad};"></div></div>
+              <span class="bar-pct">${prog.pct}%</span>
+            </div>
+            <p style="margin:8px 0 0;font-size:11px;font-weight:600;color:var(--text-muted);">${targetText}</p>
+          </div>
+        `;
+      });
+
+      const cols = { todo: [], doing: [], done: [] };
+      tasks.forEach(t => cols[t.status]?.push(t));
+      ["todo", "doing", "done"].forEach(status => {
+        const el = document.getElementById(`kanban-${status}`);
+        document.getElementById(`count-${status}`).textContent = cols[status].length;
+        el.innerHTML = "";
+
+        cols[status].forEach(t => {
+          let actions = "";
+          if (status !== "todo") actions += `<button class="k-btn" onclick="moveTask(${t.id}, '${status === "done" ? "doing" : "todo"}')">← Geser</button>`;
+          if (status !== "done") actions += `<button class="k-btn" onclick="moveTask(${t.id}, '${status === "todo" ? "doing" : "done"}')">Geser →</button>`;
+          actions += `<button class="k-btn" style="margin-left:auto;color:#dc2626;" onclick="deleteTask(${t.id})">Hapus</button>`;
+
+          el.innerHTML += `
+            <div class="k-card">
+              <div class="k-card-top">
+                <span class="prio prio-${t.prio}">${t.prio}</span>
+                <small style="color:var(--text-muted);font-size:10px;">${formatDate(t.dueDate)}</small>
+              </div>
+              <h4>${t.title}</h4>
+              <p>${t.goal}</p>
+              <div class="k-actions">${actions}</div>
+            </div>
+          `;
+        });
+      });
+
+      document.getElementById("wa-preview-box").textContent = buildWaMessage();
+
+      const remListEl = document.getElementById("custom-reminders-list");
+      remListEl.innerHTML = reminders.length ? "" : `<p style="font-size:12px;color:var(--text-muted);">Belum ada pengingat pribadi.</p>`;
+      reminders.forEach(r => {
+        remListEl.innerHTML += `
+          <div class="task-item ${r.done ? "done" : ""}">
+            <div class="task-left">
+              <input type="checkbox" ${r.done ? "checked" : ""} onchange="toggleReminder(${r.id})" />
+              <div>
+                <div class="task-title">${r.text}</div>
+                <div class="task-meta">📅 ${formatDate(r.date)}</div>
+              </div>
+            </div>
+            <button class="icon-del" onclick="deleteReminder(${r.id})">🗑</button>
+          </div>
+        `;
+      });
+
+      const activeCount = sortedTasks.filter(t => t.status !== "done").length;
+      document.getElementById("nav-rem-count").textContent = reminders.filter(r => !r.done).length + activeCount;
+    }
+
+    function toggleDone(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === "done" ? "todo" : "done" } : t);
+      saveTasks();
+      render();
+    }
+
+    function moveTask(id, newStatus) {
+      tasks = tasks.map(t => t.id === id ? { ...t, status: newStatus } : t);
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(id) {
+      if (!confirm("Hapus tugas ini?")) return;
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      render();
+    }
+
+    function addReminder() {
+      const textInput = document.getElementById("rem-text");
+      const text = textInput.value.trim();
+      if (!text) return;
+      reminders.unshift({ id: Date.now(), text, date: new Date().toISOString().split("T")[0], done: false });
+      textInput.value = "";
+      saveReminders();
+      render();
+    }
+
+    function toggleReminder(id) {
+      reminders = reminders.map(r => r.id === id ? { ...r, done: !r.done } : r);
+      saveReminders();
+      render();
+    }
+
+    function deleteReminder(id) {
+      reminders = reminders.filter(r => r.id !== id);
+      saveReminders();
+      render();
+    }
+
+    function updateWeightLabel() {
+      const selectedGoalName = document.getElementById("input-goal").value;
+      const g = goalsData.find(item => item.name === selectedGoalName);
+      const label = document.getElementById("label-weight");
+      if (!label) return;
+      if (g && Number(g.target) > 0) {
+        const unit = (g.unit || "").trim();
+        label.textContent = unit ? `Kontribusi (${unit})` : "Kontribusi (Angka)";
+      } else {
+        label.textContent = "Kontribusi / Bobot";
+      }
+    }
+
+    document.getElementById("input-goal").addEventListener("change", updateWeightLabel);
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.remove("open");
+    }
+
+    function openModal() {
+      document.getElementById("input-date").value = new Date().toISOString().split("T")[0];
+      document.getElementById("modal-overlay").classList.add("open");
+      document.getElementById("input-title").focus();
+    }
+
+    function addTask() {
+      const titleInput = document.getElementById("input-title");
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const newTask = {
+        id: Date.now(),
+        title,
+        goal: document.getElementById("input-goal").value,
+        category: document.getElementById("input-cat").value,
+        dueDate: document.getElementById("input-date").value || new Date().toISOString().split("T")[0],
+        weight: Math.max(0, Number(document.getElementById("input-weight").value) || 0),
+        prio: document.getElementById("input-prio").value,
+        status: document.getElementById("input-status").value,
+        waNotify: document.getElementById("input-wa").checked
+      };
+
+      tasks.unshift(newTask);
+      titleInput.value = "";
+      saveTasks();
+      closeModal();
+      render();
+
+      if (typeof GOOGLE_SHEET_URL !== "undefined" && GOOGLE_SHEET_URL.startsWith("http")) {
+        fetch(GOOGLE_SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(newTask)
+        }).catch(err => console.error("Gagal kirim ke Google Sheets:", err));
+      }
+    }
+
+    applyProfile();
+    syncGoalDropdown();
+    render();
+  </script>
+</body>
+</html>
